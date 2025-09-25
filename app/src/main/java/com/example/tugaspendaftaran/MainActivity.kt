@@ -19,6 +19,8 @@ import com.example.tugaspendaftaran.screen.RegistrationPage
 import com.example.tugaspendaftaran.ui.theme.TugaspendaftaranTheme
 
 
+//commit baru
+
 object AppData {
     var registeredNim: String? = null
     var registeredNama: String? = null
