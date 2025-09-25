@@ -1,38 +1,42 @@
+// MainActivity.kt
+
 package com.example.tugaspendaftaran
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.tugaspendaftaran.screen.DetailPage
+import com.example.tugaspendaftaran.screen.LoginPage
+import com.example.tugaspendaftaran.screen.RegistrationPage
 import com.example.tugaspendaftaran.ui.theme.TugaspendaftaranTheme
+
+
+object AppData {
+    var registeredNim: String? = null
+    var registeredNama: String? = null
+    var registeredEmail: String? = null
+    var registeredPassword: String? = null
+    var registeredAlamat: String? = null
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            TugaspendaftaranTheme  {
+            TugaspendaftaranTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    RegistrationForm()
+                    AppNavigation()
                 }
             }
         }
@@ -40,64 +44,52 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun RegistrationForm() {
-    var nim by remember { mutableStateOf("") }
-    var nama by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var alamat by remember { mutableStateOf("") }
-
-    Column(
-        modifier = Modifier
-            .padding(16.dp)
-            .fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Text(
-            text = "Form Pendaftaran",
-            style = MaterialTheme.typography.titleLarge
-        )
-
-        OutlinedTextField(
-            value = nim,
-            onValueChange = { nim = it },
-            label = { Text("NIM") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        OutlinedTextField(
-            value = nama,
-            onValueChange = { nama = it },
-            label = { Text("Nama Lengkap") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        OutlinedTextField(
-            value = email,
-            onValueChange = { email = it },
-            label = { Text("Email") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        OutlinedTextField(
-            value = alamat,
-            onValueChange = { alamat = it },
-            label = { Text("Alamat") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Button(
-            onClick = { /* Gak ada aksi, cuma tampilan doang */ },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("DAFTAR")
+fun AppNavigation() {
+    val navController = rememberNavController()
+    NavHost(navController = navController, startDestination = "login") {
+        composable("login") {
+            LoginPage(
+                // Ubah onLoginClick jadi onLoginSuccess
+                onLoginSuccess = { email, password ->
+                    // Cek data login dengan data yang udah didaftarin
+                    if (email == AppData.registeredEmail && password == AppData.registeredPassword) {
+                        navController.navigate("detail/${AppData.registeredNim}/${AppData.registeredNama}/${AppData.registeredEmail}/${AppData.registeredPassword}/${AppData.registeredAlamat}")
+                    }
+                },
+                onRegisterClick = { navController.navigate("registration") }
+            )
         }
-    }
-}
+        composable("registration") {
+            RegistrationPage(
+                onRegisterSuccess = { nim, nama, email, password, alamat ->
+                    // Simpan data ke AppData
+                    AppData.registeredNim = nim
+                    AppData.registeredNama = nama
+                    AppData.registeredEmail = email
+                    AppData.registeredPassword = password
+                    AppData.registeredAlamat = alamat
 
-@Preview(showBackground = true)
-@Composable
-fun RegistrationFormPreview() {
-    TugaspendaftaranTheme {
-        RegistrationForm()
+                    navController.navigate("detail/$nim/$nama/$email/$password/$alamat")
+                }
+            )
+        }
+        composable("detail/{nim}/{nama}/{email}/{password}/{alamat}") { backStackEntry ->
+            val nim = backStackEntry.arguments?.getString("nim") ?: ""
+            val nama = backStackEntry.arguments?.getString("nama") ?: ""
+            val email = backStackEntry.arguments?.getString("email") ?: ""
+            val password = backStackEntry.arguments?.getString("password") ?: ""
+            val alamat = backStackEntry.arguments?.getString("alamat") ?: ""
+            DetailPage(
+                nim = nim,
+                nama = nama,
+                email = email,
+                alamat = alamat,
+                onLogoutClick = {
+                    navController.navigate("login") {
+                        popUpTo("login") { inclusive = true }
+                    }
+                }
+            )
+        }
     }
 }

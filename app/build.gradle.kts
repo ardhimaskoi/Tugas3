@@ -51,6 +51,10 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
+    implementation(libs.androidx.foundation.layout.android)
+    implementation(libs.androidx.foundation.layout.android)
+    implementation(libs.androidx.foundation.layout.android)
+    implementation(libs.androidx.foundation.layout.android)
 
     // For testing
     testImplementation("junit:junit:4.13.2")
@@ -64,4 +68,5 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     implementation( "androidx.compose.runtime:runtime-livedata:1.9.1")
     implementation("org.mozilla:rhino:1.7R4")
+    implementation("androidx.navigation:navigation-compose:2.7.7")
 }
